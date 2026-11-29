@@ -15,6 +15,9 @@
               <template v-if="!device">Hubungkan Printer</template>
               <template v-else>Terhubung: {{ device.name }}</template>
             </VBtn>
+            <VBtn :color="isDiscount ? 'primary' : 'default'" @click="isDiscount = !isDiscount">
+              Diskon
+            </VBtn>
           </div>
           <VAlert v-if="error" type="error" density="compact" class="mt-2">{{ error }}</VAlert>
         </div>
@@ -22,7 +25,18 @@
         <!-- End Thermal Printer Section -->
 
         <VForm ref="paymentForm" lazy-validation>
-          <VTextField label="Total" readonly>{{ props.total }}</VTextField>
+          <template v-if="isDiscount">
+            <VTextField :model-value="props.total" label="Total Sebelum Diskon" readonly>
+            </VTextField>
+            <VTextField v-model="discountPercentage" label="Diskon">
+              <template v-slot:append>
+                RP. {{ discount }} |
+                <VBtn @click="discountPercentage = 5">5%</VBtn>
+                <VBtn @click="discountPercentage = 10">10%</VBtn>
+              </template>
+            </VTextField>
+          </template>
+          <VTextField :model-value="totalAfterDiscount" label="Total" readonly></VTextField>
           <VTextField
             v-model="paid"
             :readonly="selectedTipe.value != 'cash'"
@@ -57,7 +71,7 @@
           <VBtn
             class="ml-2 bayar-btn"
             :loading="isLoading"
-            :disabled="paid < props.total"
+            :disabled="paid < totalAfterDiscount.value"
             color="primary"
             @click="onPaidAndPrintThermalClick"
           >
@@ -94,6 +108,16 @@ const props = defineProps({
   }
 })
 const emit = defineEmits(['onHide', 'submit', 'onCancel'])
+const isDiscount = ref(false)
+const discount = computed(() => {
+  return (props.total * discountPercentage.value) / 100
+})
+const discountPercentage = ref(0)
+
+const totalAfterDiscount = computed(() => {
+  if (!isDiscount.value) return props.total
+  return props.total - discount.value
+})
 
 // Thermal Printer Composable
 const { device, isLoading, error, connectToPrinter, printReceipt } = useThermalPrint()
@@ -104,6 +128,12 @@ const { proxy } = getCurrentInstance()
 //   required: (value) => !!value || 'This field is required',
 //   email: (v) => /.+@.+\..+/.test(v) || 'Must be a valid email'
 // }
+
+watch(isDiscount, (newVal) => {
+  if (!newVal) {
+    discountPercentage.value = 0
+  }
+})
 
 const { axiosPost, snackbar } = useAppStore()
 const { user } = toRefs(useAppStore())
@@ -156,7 +186,7 @@ async function onPaidAndPrintThermalClick() {
           quantity: item.quantity,
           price: item.hargaSatuan
         })),
-        total: props.total,
+        total: totalAfterDiscount.value,
         payment: paid.value,
         change: Kembalian.value
       }
@@ -203,8 +233,10 @@ function buildPostData() {
     paymentType: selectedTipe.value.value,
     paymentRef: showRef.value ? paymentRef.value : null, // This should be replaced with actual ref if needed
     paid: paid.value,
-    total: props.total,
-    items: []
+    total: totalAfterDiscount.value,
+    items: [],
+    bayar: paid.value,
+    kembalian: Kembalian.value
   }
   console.log('props.items', props.items)
   for (const item of props.items) {
@@ -225,7 +257,7 @@ function onCancelClick() {
 
 const Kembalian = computed(() => {
   if (selectedTipe.value && selectedTipe.value.value === 'cash') {
-    return paid.value - props.total
+    return paid.value - totalAfterDiscount.value
   }
   return 0
 })

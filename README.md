@@ -68,6 +68,11 @@ yarn lint
 yarn format
 ```
 
+## Dokumentasi API
+
+Lihat [Dokumentasi REST API](./docs/REST-API.md) untuk daftar endpoint yang
+digunakan frontend dan contoh payload request.
+
 ![Lifecycle:Experimental](https://img.shields.io/badge/Lifecycle-Experimental-339999)
 
 <div> The project is in the very early stages of development. The codebase will be changing frequently.</div>

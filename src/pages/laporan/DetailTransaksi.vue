@@ -45,6 +45,16 @@
             <strong>Total:</strong> {{ formatCurrency(transactionData.total) }}
           </div>
         </div>
+        <div class="d-flex justify-end">
+          <div class="text-h6">
+            <strong>Bayar:</strong> {{ formatCurrency(transactionData.bayar) }}
+          </div>
+        </div>
+        <div class="d-flex justify-end">
+          <div class="text-h6">
+            <strong>Kembalian:</strong> {{ formatCurrency(transactionData.kembalian) }}
+          </div>
+        </div>
       </VCardText>
       <VCardActions>
         <VSpacer></VSpacer>
@@ -124,8 +134,8 @@ async function print() {
     })),
     total: Number(props.transactionData.total),
     // For reprint, we assume it was paid in full.
-    payment: Number(props.transactionData.total),
-    change: 0
+    payment: Number(props.transactionData.bayar) || 0,
+    change: Number(props.transactionData.kembalian) || 0
   }
 
   await printReceipt(receiptData)

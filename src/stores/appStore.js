@@ -14,7 +14,38 @@ const defaultOptionGet = {
   auth: true
 }
 
-const base_url = import.meta.env.VITE_API_URL
+// const base_url = import.meta.env.VITE_API_URL
+const base_url = (() => {
+  const hostname = window.location.hostname
+  const envUrl = import.meta.env.VITE_API_URL
+
+  console.log('hostname', hostname)
+
+  const isLocalOrIP =
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '::1' ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)
+
+  // Localhost atau IP lokal
+  if (isLocalOrIP) {
+    // Jika ENV kosong, gunakan URL halaman saat ini
+    if (!envUrl || !envUrl.trim()) {
+      const currentUrl = window.location.origin
+      console.log('ENV VITE_API_URL kosong, menggunakan URL halaman saat ini', currentUrl)
+      return currentUrl
+    }
+    console.log('ENV VITE_API_URL ditemukan, menggunakan ENV:', envUrl)
+    return envUrl.trim()
+  }
+
+  // Domain internet
+  console.log('Domain internet detected')
+  return window.location.origin
+})()
 
 const fullURL = (url) => {
   if (isValidHttpUrl(url)) return url

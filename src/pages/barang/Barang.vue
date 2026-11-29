@@ -15,7 +15,13 @@
         <VBtn color="success" @click="exportToExcel">Export</VBtn>
       </VCol>
       <VCol class="flex items-center" cols="auto">
-        <VBtn color="secondary" to="/formstockopname"> Stock Opname </VBtn>
+        <VBtn color="secondary" to="/rxbaranglist"> Terima Barang </VBtn>
+      </VCol>
+      <VCol class="flex items-center" cols="auto">
+        <VBtn color="secondary" to="/retursupplierlist"> Retur Supplier </VBtn>
+      </VCol>
+      <VCol class="flex items-center" cols="auto">
+        <VBtn color="secondary" to="/stockopnamelist"> Stock Opname </VBtn>
       </VCol>
     </VRow>
     <VRow>
@@ -75,7 +81,8 @@ const clickFilter = () => {
 
 const searchBarang = (page = 1) => {
   axiosGet('/barang/search', {
-    params: { key: searchKey.value, num: itemsPerPage.value, page }
+    params: { key: searchKey.value, num: itemsPerPage.value, page },
+    auth: true
   }).then((response) => {
     if (response.status == 200) {
       barangStore.setListBarang(response.data.data)
