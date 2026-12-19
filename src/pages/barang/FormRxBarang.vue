@@ -7,20 +7,42 @@
           <VForm ref="formRef" @submit.prevent="submitForm">
             <VRow>
               <VCol cols="12">
-                <VTextField v-model="form.tanggal" label="Tanggal" type="date" required></VTextField>
+                <VTextField
+                  v-model="form.tanggal"
+                  label="Tanggal"
+                  type="date"
+                  required
+                ></VTextField>
               </VCol>
               <VCol cols="12">
-                <VTextField v-model="form.noReferensi" label="No. Referensi" type="text" required></VTextField>
+                <VTextField
+                  v-model="form.noReferensi"
+                  label="No. Referensi"
+                  type="text"
+                  required
+                ></VTextField>
               </VCol>
               <VCol cols="12">
                 <VTextField v-model.number="form.orderId" label="ID Order"></VTextField>
               </VCol>
               <VCol cols="12">
-                <VTextField v-model="form.pengirim" label="Pengirim" type="text" required></VTextField>
+                <VTextField
+                  v-model="form.pengirim"
+                  label="Pengirim"
+                  type="text"
+                  required
+                ></VTextField>
               </VCol>
               <VCol cols="12">
-                <VAutocomplete v-model="selectedSupplier" :items="supplierItems" clearable item-title="nama"
-                  item-value="supplierID" label="Supplier" return-object></VAutocomplete>
+                <VAutocomplete
+                  v-model="selectedSupplier"
+                  :items="supplierItems"
+                  clearable
+                  item-title="nama"
+                  item-value="supplierID"
+                  label="Supplier"
+                  return-object
+                ></VAutocomplete>
               </VCol>
               <VCol cols="12">
                 <VTextarea v-model="form.remark" label="Remark" rows="3"></VTextarea>
@@ -32,36 +54,19 @@
             </VRow>
             <VRow v-if="form.termin > 0 || form.tanggalJatuhTempo">
               <VCol cols="12">
-                <VTextField v-model="form.tanggalJatuhTempo" :readonly="form.termin === 0" label="Tanggal Jatuh Tempo"
-                  type="date"></VTextField>
+                <VTextField
+                  v-model="form.tanggalJatuhTempo"
+                  :readonly="form.termin === 0"
+                  label="Tanggal Jatuh Tempo"
+                  type="date"
+                ></VTextField>
               </VCol>
             </VRow>
-            <VRow v-if="form.termin === 0 || isRecordLoaded">
-              <VCol cols="12">
-                <VSelect v-model="form.metodePembayaran" :items="metodePembayaranOptions" label="Metode Pembayaran">
-                </VSelect>
-              </VCol>
-              <VCol cols="12">
-                <VTextField v-model="form.refPembayaran" label="Referensi Pembayaran" type="text"></VTextField>
-              </VCol>
-              <VCol cols="12">
-                <VTextField v-model.number="form.jumlahPembayaran" label="Jumlah Pembayaran" min="0" step="0.01"
-                  type="number" @update:model-value="amountEdited = true">
-                </VTextField>
-              </VCol>
-              <VCol cols="12">
-                <VTextField v-model="form.tanggalPembayaran" label="Tanggal Pembayaran" type="date"></VTextField>
-              </VCol>
-              <VCol cols="12">
-                <VSelect v-model="form.statusPembayaran" :items="statusPembayaranOptions" label="Status Pembayaran">
-                </VSelect>
-              </VCol>
-              <VCol cols="12">
-                <VTextarea v-model="form.remarkPembayaran" label="Remark Pembayaran" rows="3"></VTextarea>
-              </VCol>
-            </VRow>
-
-            <VDialog v-if="!form.id || form.id === 'new'" v-model="showBarangDialog" max-width="700">
+            <VDialog
+              v-if="!form.id || form.id === 'new'"
+              v-model="showBarangDialog"
+              max-width="700"
+            >
               <template #activator="{ props }">
                 <VBtn color="primary" v-bind="props">Tambah Barang</VBtn>
               </template>
@@ -70,26 +75,52 @@
                 <VCardText>
                   <VRow>
                     <VCol cols="12">
-                      <VAutocomplete v-model="selectedBarang" v-model:search="searchTerm" :items="filteredBarang"
-                        clearable item-title="nama" label="Cari barang..." return-object
-                        @update:model-value="onBarangSelected" />
+                      <VAutocomplete
+                        v-model="selectedBarang"
+                        v-model:search="searchTerm"
+                        :items="filteredBarang"
+                        clearable
+                        item-title="nama"
+                        label="Cari barang..."
+                        return-object
+                        @update:model-value="onBarangSelected"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
-                      <VTextField v-model.number="detailForm.jumlah" label="Jumlah" step="1" type="number" />
+                      <VTextField
+                        v-model.number="detailForm.jumlah"
+                        label="Jumlah"
+                        step="1"
+                        type="number"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
-                      <VTextField v-model.number="detailForm.hargaBeli" label="Harga Beli" required step="0.01"
-                        type="number" />
+                      <VTextField
+                        v-model.number="detailForm.hargaBeli"
+                        label="Harga Beli"
+                        required
+                        step="0.01"
+                        type="number"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
-                      <VTextField :model-value="detailForm.subtotal" label="Subtotal" readonly step="0.01"
-                        type="number" />
+                      <VTextField
+                        :model-value="detailForm.subtotal"
+                        label="Subtotal"
+                        readonly
+                        step="0.01"
+                        type="number"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
                       <VTextField v-model="detailForm.batch" label="Batch" type="text" />
                     </VCol>
                     <VCol cols="12">
-                      <VTextField v-model="detailForm.expired" label="Tanggal Kedaluwarsa" type="date" />
+                      <VTextField
+                        v-model="detailForm.expired"
+                        label="Tanggal Kedaluwarsa"
+                        type="date"
+                      />
                     </VCol>
                   </VRow>
                 </VCardText>
@@ -108,13 +139,25 @@
 
             <VRow>
               <VCol cols="12">
-                <VDataTable :headers="headers" :items="form.details" :items-per-page="-1" class="elevation-1"
-                  no-data-text="Belum ada barang.">
+                <VDataTable
+                  :headers="headers"
+                  :items="form.details"
+                  :items-per-page="-1"
+                  class="elevation-1"
+                  no-data-text="Belum ada barang."
+                >
                   <template #item.no="{ index }">
                     {{ index + 1 }}
                   </template>
                   <template #item.actions="{ item }">
-                    <VBtn color="error" size="small" @click="removeDetail(item.raw)">Hapus</VBtn>
+                    <VBtn
+                      v-if="form.status === 'open'"
+                      color="error"
+                      size="small"
+                      @click="removeDetail(item.raw)"
+                    >
+                      Hapus
+                    </VBtn>
                   </template>
                   <template #tfoot>
                     <tfoot>
@@ -126,6 +169,57 @@
                     </tfoot>
                   </template>
                 </VDataTable>
+              </VCol>
+            </VRow>
+            <VRow v-if="form.termin === 0 || isRecordLoaded">
+              <VCol cols="12">
+                <VSelect
+                  v-model="form.metodePembayaran"
+                  :items="metodePembayaranOptions"
+                  label="Metode Pembayaran"
+                >
+                </VSelect>
+              </VCol>
+              <VCol cols="12">
+                <VTextField
+                  v-model="form.refPembayaran"
+                  label="Referensi Pembayaran"
+                  type="text"
+                ></VTextField>
+              </VCol>
+              <VCol cols="12">
+                <VTextField
+                  v-model.number="form.jumlahPembayaran"
+                  label="Jumlah Pembayaran"
+                  min="0"
+                  step="0.01"
+                  type="number"
+                  @update:model-value="amountEdited = true"
+                >
+                </VTextField>
+              </VCol>
+              <VCol cols="12">
+                <VTextField
+                  v-model="form.tanggalPembayaran"
+                  label="Tanggal Pembayaran"
+                  type="date"
+                ></VTextField>
+              </VCol>
+              <VCol cols="12">
+                <VSelect
+                  :model-value="statusPembayaran"
+                  :items="statusPembayaranOptions"
+                  disabled
+                  label="Status Pembayaran"
+                >
+                </VSelect>
+              </VCol>
+              <VCol cols="12">
+                <VTextarea
+                  v-model="form.remarkPembayaran"
+                  label="Remark Pembayaran"
+                  rows="3"
+                ></VTextarea>
               </VCol>
             </VRow>
             <VRow>
@@ -207,6 +301,7 @@ const isRecordLoaded = ref(false)
 const amountEdited = ref(false)
 const form = reactive({
   id: null,
+  status: 'open',
   tanggal: todayLocalDateString,
   noReferensi: '',
   orderId: null,
@@ -214,13 +309,12 @@ const form = reactive({
   remark: '',
   metodePembayaran: null,
   tanggalJatuhTempo: null,
-  termin: null,
+  termin: 0,
   supplierId: null,
   supplierNama: null,
   refPembayaran: null,
   jumlahPembayaran: null,
   tanggalPembayaran: null,
-  statusPembayaran: null,
   remarkPembayaran: null,
   details: []
 })
@@ -250,6 +344,15 @@ watch(
   },
   { immediate: true }
 )
+
+const statusPembayaran = computed(() => {
+  const termin = Number(form.termin) || 0
+
+  if (termin > 0) return 'Terhutang'
+
+  const pembayaran = Number(form.jumlahPembayaran) || 0
+  return pembayaran >= total.value ? 'Lunas' : 'Partial'
+})
 
 const isDetailValid = computed(() => {
   const jumlah = Number(detailForm.jumlah)
@@ -290,7 +393,9 @@ const normalizeTernin = (value) => {
   if (value === 'COD') return 0
   if (value == null || value === '') return null
 
-  const formattedValue = String(value).trim().match(/^temin\s+(0|7|30)hari$/i)
+  const formattedValue = String(value)
+    .trim()
+    .match(/^temin\s+(0|7|30)hari$/i)
   if (formattedValue) return Number(formattedValue[1])
 
   const numericValue = Number(value)
@@ -422,7 +527,7 @@ const createPayload = () => {
     refPembayaran: form.refPembayaran || null,
     pembayaran,
     tanggalPembayaran: form.tanggalPembayaran || null,
-    statusPembayaran: form.statusPembayaran || null,
+    statusPembayaran: statusPembayaran.value,
     remarkPembayaran: form.remarkPembayaran || null,
     details: form.details.map((detail) => ({ ...detail }))
   }
@@ -528,6 +633,7 @@ onMounted(() => {
           amountEdited.value = true
           Object.assign(form, {
             id: data.id,
+            status: data.status,
             tanggal: toDateInput(data.tanggal),
             noReferensi: data.noReferensi ?? '',
             orderId: data.orderId ?? null,
@@ -541,7 +647,6 @@ onMounted(() => {
             refPembayaran: data.refPembayaran ?? null,
             jumlahPembayaran: data.pembayaran == null ? null : Number(data.pembayaran),
             tanggalPembayaran: toDateInput(data.tanggalPembayaran),
-            statusPembayaran: data.statusPembayaran ?? null,
             remarkPembayaran: data.remarkPembayaran ?? null
           })
           if (form.termin === 0) {

@@ -7,14 +7,31 @@
           <VForm ref="formRef" @submit.prevent="submitForm">
             <VRow>
               <VCol cols="12">
-                <VTextField v-model="form.tanggal" label="Tanggal" type="date" required></VTextField>
+                <VTextField
+                  v-model="form.tanggal"
+                  label="Tanggal"
+                  type="date"
+                  required
+                ></VTextField>
               </VCol>
               <VCol cols="12">
-                <VTextField v-model="form.noReferensi" label="No. Referensi" type="text" required></VTextField>
+                <VTextField
+                  v-model="form.noReferensi"
+                  label="No. Referensi"
+                  type="text"
+                  required
+                ></VTextField>
               </VCol>
               <VCol cols="12">
-                <VAutocomplete v-model="selectedSupplier" :items="supplierItems" clearable item-title="nama"
-                  item-value="supplierID" label="Supplier" return-object></VAutocomplete>
+                <VAutocomplete
+                  v-model="selectedSupplier"
+                  :items="supplierItems"
+                  clearable
+                  item-title="nama"
+                  item-value="supplierID"
+                  label="Supplier"
+                  return-object
+                ></VAutocomplete>
               </VCol>
               <VCol cols="12">
                 <VTextarea v-model="form.remark" label="Remark" rows="3"></VTextarea>
@@ -30,29 +47,59 @@
                 <VCardText>
                   <VRow>
                     <VCol cols="12">
-                      <VAutocomplete v-model="selectedBarang" v-model:search="searchTerm" :items="filteredBarang"
-                        clearable item-title="nama" label="Cari barang..." return-object
-                        @update:model-value="onBarangSelected" />
+                      <VAutocomplete
+                        v-model="selectedBarang"
+                        v-model:search="searchTerm"
+                        :items="filteredBarang"
+                        clearable
+                        item-title="nama"
+                        label="Cari barang..."
+                        return-object
+                        @update:model-value="onBarangSelected"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
-                      <VTextField v-model.number="detailForm.jumlah" label="Jumlah" step="1" type="number" />
+                      <VTextField
+                        v-model.number="detailForm.jumlah"
+                        label="Jumlah"
+                        step="1"
+                        type="number"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
-                      <VTextField v-model.number="detailForm.hargaBeli" label="Harga Beli" required step="0.01"
-                        type="number" />
+                      <VTextField
+                        v-model.number="detailForm.hargaBeli"
+                        label="Harga Beli"
+                        required
+                        step="0.01"
+                        type="number"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
-                      <VTextField :model-value="detailForm.subtotal" label="Subtotal" readonly step="0.01"
-                        type="number" />
+                      <VTextField
+                        :model-value="detailForm.subtotal"
+                        label="Subtotal"
+                        readonly
+                        step="0.01"
+                        type="number"
+                      />
                     </VCol>
                     <VCol cols="12" md="6">
                       <VTextField v-model="detailForm.batch" label="Batch" type="text" />
                     </VCol>
                     <VCol cols="12">
-                      <VTextField v-model="detailForm.expired" label="Tanggal Kedaluwarsa" type="date" />
+                      <VTextField
+                        v-model="detailForm.expired"
+                        label="Tanggal Kedaluwarsa"
+                        type="date"
+                      />
                     </VCol>
                     <VCol cols="12">
-                      <VTextarea v-model="detailForm.alasan" label="Alasan Retur" rows="2"></VTextarea>
+                      <VTextarea
+                        v-model="detailForm.alasan"
+                        label="Alasan Retur"
+                        rows="2"
+                      ></VTextarea>
                     </VCol>
                   </VRow>
                 </VCardText>
@@ -71,8 +118,13 @@
 
             <VRow>
               <VCol cols="12">
-                <VDataTable :headers="headers" :items="form.details" :items-per-page="-1" class="elevation-1"
-                  no-data-text="Belum ada barang.">
+                <VDataTable
+                  :headers="headers"
+                  :items="form.details"
+                  :items-per-page="-1"
+                  class="elevation-1"
+                  no-data-text="Belum ada barang."
+                >
                   <template #item.no="{ index }">
                     {{ index + 1 }}
                   </template>

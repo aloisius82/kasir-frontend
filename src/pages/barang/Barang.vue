@@ -6,22 +6,34 @@
       </VCol>
 
       <VCol class="flex items-center" cols="auto">
-        <VBtn color="primary" @click="clickFilter">Filter</VBtn>
+        <VBtn :prepend-icon="mdiIcon.mdiMagnify" color="primary" @click="clickFilter">
+          Filter
+        </VBtn>
       </VCol>
       <VCol class="flex items-center" cols="auto">
-        <VBtn color="primary" to="/formbarang?id=new">New</VBtn>
+        <VBtn :prepend-icon="mdiIcon.mdiPlus" color="primary" to="/formbarang?id=new">
+          Barang Baru
+        </VBtn>
       </VCol>
       <VCol class="flex items-center" cols="auto">
-        <VBtn color="success" @click="exportToExcel">Export</VBtn>
+        <VBtn :prepend-icon="mdiIcon.mdiFileExcel" color="success" @click="exportToExcel">
+          Export
+        </VBtn>
       </VCol>
       <VCol class="flex items-center" cols="auto">
-        <VBtn color="secondary" to="/rxbaranglist"> Terima Barang </VBtn>
+        <VBtn :prepend-icon="mdiIcon.mdiCartArrowDown" color="secondary" to="/rxbaranglist">
+          Penerimaan
+        </VBtn>
       </VCol>
       <VCol class="flex items-center" cols="auto">
-        <VBtn color="secondary" to="/retursupplierlist"> Retur Supplier </VBtn>
+        <VBtn :prepend-icon="mdiIcon.mdiUndo" color="secondary" to="/retursupplierlist">
+          Retur Supplier
+        </VBtn>
       </VCol>
       <VCol class="flex items-center" cols="auto">
-        <VBtn color="secondary" to="/stockopnamelist"> Stock Opname </VBtn>
+        <VBtn :prepend-icon="mdiIcon.mdiClipboardList" color="secondary" to="/stockopnamelist">
+          Stock Opname
+        </VBtn>
       </VCol>
     </VRow>
     <VRow>
@@ -35,12 +47,35 @@
         >
           <template v-slot:item.id="{ item }">
             <div>
-              <VBtn :to="`/formbarang?id=${item.columns.id}`" size="x-small" variant="text"
-                >Edit
-              </VBtn>
+              <VBtn
+                :icon="mdiIcon.mdiPencil"
+                :to="`/formbarang?id=${item.columns.id}`"
+                aria-label="Edit barang"
+                size="x-small"
+                title="Edit barang"
+                variant="text"
+              />
+              <VBtn
+                :icon="mdiIcon.mdiCartArrowDown"
+                :to="{ path: '/rxbaranglist', query: { barang: item.raw.id } }"
+                aria-label="Penerimaan barang"
+                size="x-small"
+                title="Penerimaan barang"
+                variant="text"
+              />
+              <VBtn
+                :icon="mdiIcon.mdiCashMultiple"
+                aria-label="Tagihan barang"
+                size="x-small"
+                title="Tagihan barang"
+                variant="text"
+                @click="openTagihan(item.raw)"
+              />
               <VBtn
                 :icon="mdiIcon.mdiClose"
+                aria-label="Hapus barang"
                 size="x-small"
+                title="Hapus barang"
                 @click="hapusBarang(item.raw.id)"
               ></VBtn>
             </div>
@@ -54,12 +89,14 @@
 <script setup>
 import { VDataTableServer } from 'vuetify/labs/VDataTable'
 import * as mdiIcon from '@mdi/js'
+import { useRouter } from 'vue-router'
 import { useBarangStore } from '@/stores/barangStore'
 import { storeToRefs } from 'pinia'
 import { utils, writeFile } from 'xlsx'
 // import { update } from 'lodash-es'
 
 const { axiosGet, axiosDelete, snackbar } = useAppStore()
+const router = useRouter()
 const barangStore = useBarangStore()
 const { listBarang, searchKey } = storeToRefs(barangStore)
 
@@ -77,6 +114,10 @@ const itemsPerPage = ref(10)
 
 const clickFilter = () => {
   searchBarang()
+}
+
+const openTagihan = (barang) => {
+  router.push({ path: '/tagihan', query: { barang: barang.id, filter: 'all' } })
 }
 
 const searchBarang = (page = 1) => {

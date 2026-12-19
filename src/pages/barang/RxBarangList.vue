@@ -6,6 +6,42 @@
         <VBtn color="primary" to="/formrxbarang">Penerimaan Baru</VBtn>
       </VCardTitle>
       <VCardText>
+        <VRow class="mb-2">
+          <VCol cols="12" md="4">
+            <VSelect
+              v-model="supplierFilter"
+              :items="supplierItems"
+              clearable
+              density="compact"
+              hide-details
+              item-title="nama"
+              item-value="value"
+              label="Supplier"
+            />
+          </VCol>
+          <VCol cols="12" md="4">
+            <VAutocomplete
+              v-model="barangFilter"
+              :items="barangItems"
+              clearable
+              density="compact"
+              hide-details
+              item-title="nama"
+              item-value="value"
+              label="Barang"
+            />
+          </VCol>
+          <VCol cols="12" md="4">
+            <VSelect
+              v-model="statusFilter"
+              :items="statusOptions"
+              clearable
+              density="compact"
+              hide-details
+              label="Status"
+            />
+          </VCol>
+        </VRow>
         <VTextField
           v-model="search"
           :prepend-inner-icon="mdiIcon.mdiMagnify"
@@ -17,7 +53,7 @@
         />
         <VDataTable
           :headers="headers"
-          :items="items"
+          :items="filteredItems"
           :items-per-page="10"
           :search="search"
           item-value="id"
@@ -33,6 +69,9 @@
           </template>
           <template #item.noReferensi="{ item }">
             {{ item.raw.noReferensi || '-' }}
+          </template>
+          <template #item.supplier="{ item }">
+            {{ item.raw.supplier?.nama || '-' }}
           </template>
           <template #item.orderId="{ item }">
             {{ item.raw.orderId ?? '-' }}
@@ -62,19 +101,21 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { VDataTable } from 'vuetify/labs/VDataTable'
 import * as mdiIcon from '@mdi/js'
 import { useAppStore } from '@/stores/appStore'
 
 const { axiosGet, snackbar } = useAppStore()
+const route = useRoute()
 const router = useRouter()
 
 const headers = [
   { title: 'ID', key: 'id' },
   { title: 'Tanggal', key: 'tanggal' },
   { title: 'No. Referensi', key: 'noReferensi' },
+  { title: 'Supplier', key: 'supplier' },
   { title: 'ID Order', key: 'orderId' },
   { title: 'Pengirim', key: 'pengirim' },
   { title: 'Total', key: 'total', align: 'end' },
@@ -86,6 +127,116 @@ const headers = [
 
 const search = ref('')
 const items = ref([])
+const supplierItems = ref([])
+const barangItems = ref([])
+
+const statusOptions = [
+  { title: 'Open', value: 'open' },
+  { title: 'Terima', value: 'terima' },
+  { title: 'Close', value: 'close' },
+  { title: 'Lunas', value: 'lunas' },
+  { title: 'Jatuh Tempo', value: 'jatuh_tempo' },
+  { title: 'Cancel', value: 'cancel' }
+]
+
+const supplierFilter = ref(queryValue(route.query.supplier))
+const barangFilter = ref(queryValue(route.query.barang))
+const statusFilter = ref(queryValue(route.query.status))
+
+const filteredItems = computed(() => {
+  let result = items.value
+
+  if (supplierFilter.value) {
+    result = result.filter((item) => {
+      const supplierId = item.supplierId ?? item.supplier?.id ?? item.supplier?.supplierID
+      return supplierId != null && String(supplierId) === String(supplierFilter.value)
+    })
+  }
+
+  if (barangFilter.value) {
+    result = result.filter((item) =>
+      (item.detailPenerimaan || []).some((detail) => {
+        const barangId = detail.barangId ?? detail.barang?.id
+        return barangId != null && String(barangId) === String(barangFilter.value)
+      })
+    )
+  }
+
+  if (statusFilter.value) {
+    result = result.filter((item) => item.status === statusFilter.value)
+  }
+
+  return result
+})
+
+function queryValue(value) {
+  const queryValue = Array.isArray(value) ? value[0] : value
+  return queryValue == null ? '' : String(queryValue)
+}
+
+watch(
+  () => [route.query.supplier, route.query.barang, route.query.status],
+  ([supplier, barang, status]) => {
+    supplierFilter.value = queryValue(supplier)
+    barangFilter.value = queryValue(barang)
+    statusFilter.value = queryValue(status)
+  }
+)
+
+watch([supplierFilter, barangFilter, statusFilter], ([supplier, barang, status]) => {
+  const query = { ...route.query }
+  if (supplier) query.supplier = String(supplier)
+  else delete query.supplier
+  if (barang) query.barang = String(barang)
+  else delete query.barang
+  if (status) query.status = String(status)
+  else delete query.status
+  router.replace({ query })
+})
+
+async function fetchSuppliers() {
+  try {
+    const response = await axiosGet('/supplier')
+    if (response.status !== 200) {
+      snackbar('Gagal mengambil daftar supplier', 'error')
+      return
+    }
+
+    const suppliers = Array.isArray(response.data) ? response.data : response.data?.data
+    if (!Array.isArray(suppliers)) {
+      throw new Error('Invalid supplier list response')
+    }
+
+    supplierItems.value = suppliers
+      .map((supplier) => ({
+        value: supplier.id ?? supplier.supplierID ?? supplier.supplierId,
+        nama: supplier.nama
+      }))
+      .filter((supplier) => supplier.value != null && supplier.nama)
+      .map((supplier) => ({ ...supplier, value: String(supplier.value) }))
+  } catch (error) {
+    console.error(error)
+    snackbar('Terjadi kesalahan saat mengambil daftar supplier', 'error')
+  }
+}
+
+async function fetchBarang() {
+  try {
+    const response = await axiosGet('/barang')
+    if (response.status !== 200 || !Array.isArray(response.data)) {
+      snackbar('Gagal mengambil daftar barang', 'error')
+      return
+    }
+
+    barangItems.value = response.data.map((barang) => ({
+      value: String(barang.id),
+      nama: barang.nama
+    }))
+  } catch (error) {
+    console.error(error)
+    snackbar('Terjadi kesalahan saat mengambil daftar barang', 'error')
+  }
+}
 
 function goDetailRxBarang(id) {
   // window.location.href = `/formrxbarang?id=${id}`
@@ -139,5 +290,7 @@ async function fetchPenerimaanList() {
 
 onMounted(() => {
   fetchPenerimaanList()
+  fetchSuppliers()
+  fetchBarang()
 })
 </script>

@@ -48,17 +48,29 @@
               <template v-slot:item.id="{ item }">
                 <div>
                   <VBtn
-                    :icon="mdiIcon.mdiPencil"
+                    :icon="mdiIcon.mdiCashMultiple"
+                    aria-label="Tagihan supplier"
                     size="x-small"
+                    title="Tagihan supplier"
+                    variant="text"
+                    @click="openTagihan(item.raw)"
+                  />
+                  <VBtn
+                    :icon="mdiIcon.mdiPencil"
+                    aria-label="Edit supplier"
+                    size="x-small"
+                    title="Edit supplier"
                     variant="text"
                     @click="editSupplier(item.raw)"
-                  ></VBtn>
+                  />
                   <VBtn
                     :icon="mdiIcon.mdiClose"
+                    aria-label="Hapus supplier"
                     size="x-small"
+                    title="Hapus supplier"
                     variant="text"
                     @click="deleteSupplier(item.raw)"
-                  ></VBtn>
+                  />
                 </div>
               </template>
             </VDataTableServer>
@@ -91,6 +103,10 @@ const headers = [
 
 const editSupplier = (supplier) => {
   router.push(`/formsupplier?id=${supplier.id}`)
+}
+
+const openTagihan = (supplier) => {
+  router.push({ path: '/tagihan', query: { supplier: supplier.id, filter: 'all' } })
 }
 
 const deleteSupplier = (supplier) => {
