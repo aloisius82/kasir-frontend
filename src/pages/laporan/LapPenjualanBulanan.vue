@@ -4,17 +4,44 @@
       <VCol cols="12" md="3">
         <VTextField
           v-model="month"
-          type="month"
-          label="Pilih Bulan"
           density="compact"
           hide-details
+          label="Pilih Bulan"
+          type="month"
         />
       </VCol>
       <VCol cols="12" md="4">
         <VBtn color="primary" @click="buatLaporan">Buat</VBtn>
-        <VBtn color="success" class="ml-2" @click="exportToExcel" :disabled="!listBarang.length"
+        <VBtn :disabled="!listBarang.length" class="ml-2" color="success" @click="exportToExcel"
           >Export Excel</VBtn
         >
+      </VCol>
+    </VRow>
+    <VRow>
+      <VCol v-if="listBarang.length" cols="12">
+        <div class="d-flex align-center mb-2">
+          <span class="text-subtitle-1 font-weight-medium">Top Barang Bulan Ini</span>
+          <VSpacer></VSpacer>
+          <VBtnGroup density="compact" variant="text">
+            <VBtn
+              :color="chartMetric === 'amount' ? 'primary' : undefined"
+              size="small"
+              @click="chartMetric = 'amount'"
+            >
+              Omzet
+            </VBtn>
+            <VBtn
+              :color="chartMetric === 'jumlah' ? 'primary' : undefined"
+              size="small"
+              @click="chartMetric = 'jumlah'"
+            >
+              Terjual
+            </VBtn>
+          </VBtnGroup>
+        </div>
+        <div class="chart-wrapper">
+          <Bar :data="chartData" :options="chartOptions" />
+        </div>
       </VCol>
     </VRow>
     <VRow>
@@ -39,19 +66,78 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { VDataTableServer } from 'vuetify/labs/VDataTable'
+import { Bar } from 'vue-chartjs'
 import { useAppStore } from '@/stores/appStore'
+import { formatRupiah, useChartTheme } from '@/composables/useChartTheme'
 import { utils, writeFile } from 'xlsx'
 
 const appStore = useAppStore()
 const { axiosGet } = appStore
 
 const month = ref(new Date().toISOString().substring(0, 7))
+const chartMetric = ref('jumlah')
 
 const listBarang = ref([])
 const totalItems = ref(0)
 const itemsPerPage = ref(10)
+
+const { colors, baseOptions } = useChartTheme()
+
+const topBarang = computed(() =>
+  [...listBarang.value]
+    .sort((a, b) => Number(b[chartMetric.value] ?? 0) - Number(a[chartMetric.value] ?? 0))
+    .slice(0, 8)
+)
+
+const chartData = computed(() => ({
+  labels: topBarang.value.map((item) =>
+    item.nama.length > 18 ? `${item.nama.slice(0, 18)}…` : item.nama
+  ),
+  datasets: [
+    {
+      label: chartMetric.value === 'amount' ? 'Total Penjualan' : 'Jumlah Terjual',
+      data: topBarang.value.map((item) => Number(item[chartMetric.value] ?? 0)),
+      backgroundColor: colors.value.bar,
+      hoverBackgroundColor: colors.value.barHover,
+      borderRadius: 6,
+      maxBarThickness: 40
+    }
+  ]
+}))
+
+const chartOptions = computed(() => {
+  const base = baseOptions.value
+  const isJumlah = chartMetric.value === 'jumlah'
+  return {
+    ...base,
+    plugins: {
+      ...base.plugins,
+      tooltip: {
+        ...base.plugins.tooltip,
+        callbacks: {
+          label: (context) =>
+            isJumlah
+              ? `${Number(context.parsed.y) || 0} terjual`
+              : formatRupiah(Number(context.parsed.y) || 0)
+        }
+      }
+    },
+    scales: {
+      ...base.scales,
+      y: {
+        ...base.scales.y,
+        ticks: {
+          ...base.scales.y.ticks,
+          callback: isJumlah
+            ? (value) => new Intl.NumberFormat('id-ID').format(value)
+            : base.scales.y.ticks.callback
+        }
+      }
+    }
+  }
+})
 
 const headers = ref([
   { title: 'Nama Barang', key: 'nama' },
@@ -104,4 +190,9 @@ const loadItems = (options) => {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.chart-wrapper {
+  position: relative;
+  height: 300px;
+}
+</style>

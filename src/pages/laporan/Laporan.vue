@@ -1,21 +1,21 @@
 <template>
   <VCard>
     <VTabs v-model="tab">
-      <VTab key="laporan-harian"> Penjualan Harian </VTab>
-      <VTab key="transaksi-harian"> Transaksi Harian </VTab>
-      <VTab v-if="lapBulananRole.includes(appStore.role)" key="laporan-bulanan">
+      <VTab value="laporan-harian"> Penjualan Harian </VTab>
+      <VTab value="transaksi-harian"> Transaksi Harian </VTab>
+      <VTab v-if="lapBulananRole.includes(appStore.role)" value="laporan-bulanan">
         Penjualan Bulanan
       </VTab>
     </VTabs>
 
     <VWindow v-model="tab">
-      <VWindowItem key="laporan-harian">
+      <VWindowItem value="laporan-harian">
         <LapHarian />
       </VWindowItem>
-      <VWindowItem key="transaksi-harian">
+      <VWindowItem value="transaksi-harian">
         <LapTransHarian />
       </VWindowItem>
-      <VWindowItem key="laporan-bulanan">
+      <VWindowItem value="laporan-bulanan">
         <LapPenjualanBulanan />
       </VWindowItem>
     </VWindow>
@@ -23,17 +23,44 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import LapHarian from './LapHarian.vue'
 import LapTransHarian from './LapTransHarian.vue'
 import LapPenjualanBulanan from './LapPenjualanBulanan.vue'
 import { useAppStore } from '@/stores/appStore'
 
 const appStore = useAppStore()
+const route = useRoute()
+const router = useRouter()
 
 const lapBulananRole = ['admin']
+const reportTabs = ['laporan-harian', 'transaksi-harian', 'laporan-bulanan']
 
-const tab = ref(null)
+const getAvailableTab = (value) => {
+  if (
+    typeof value === 'string' &&
+    reportTabs.includes(value) &&
+    (value !== 'laporan-bulanan' || lapBulananRole.includes(appStore.role))
+  ) {
+    return value
+  }
+  return 'laporan-harian'
+}
+
+const tab = ref(getAvailableTab(route.query.vtab))
+
+watch(
+  () => route.query.vtab,
+  (value) => {
+    tab.value = getAvailableTab(value)
+  }
+)
+
+watch(tab, (value) => {
+  if (route.query.vtab === value) return
+  router.replace({ query: { ...route.query, vtab: value } })
+})
 
 onMounted(() => {
   appStore.setPageTitle('Laporan')
